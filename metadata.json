@@ -1,0 +1,7 @@
+{
+  "name": "Copy of VIEW Helpdesk - Vignan's Institute of Engineering for Women",
+  "description": "Virtual assistant for Vignan's Institute of Engineering for Women, providing concise info on admissions, academics, and placements.",
+  "requestFramePermissions": [
+    "microphone"
+  ]
+}
