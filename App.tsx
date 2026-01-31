@@ -13,6 +13,7 @@ const App: React.FC = () => {
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [activeCategory, setActiveCategory] = useState<HelpCategory | undefined>();
+  const [selectedDepartment, setSelectedDepartment] = useState<string | undefined>();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isCourseBrowserOpen, setIsCourseBrowserOpen] = useState(false);
   const [isSyllabusMode, setIsSyllabusMode] = useState(false);
@@ -136,6 +137,7 @@ const App: React.FC = () => {
   };
 
   const handleCategorySelect = (category: HelpCategory) => {
+    setSelectedDepartment(undefined);
     if (category === HelpCategory.COURSES) {
       setIsCourseBrowserOpen(true);
       setIsSyllabusMode(false);
@@ -158,6 +160,14 @@ const App: React.FC = () => {
     if (window.innerWidth < 1024) setIsSidebarOpen(false);
   };
 
+  const handleDepartmentSelect = (dept: string) => {
+    setSelectedDepartment(dept);
+    setActiveCategory(HelpCategory.COURSES);
+    setIsCourseBrowserOpen(true);
+    setIsSyllabusMode(false);
+    if (window.innerWidth < 1024) setIsSidebarOpen(false);
+  };
+
   const handleConsultCourseAI = (course: Course) => {
     setIsCourseBrowserOpen(false);
     handleSend(`Details for ${course.code}: ${course.name}.`);
@@ -165,13 +175,19 @@ const App: React.FC = () => {
 
   return (
     <div className="flex h-screen bg-slate-50 overflow-hidden">
-      <Sidebar onSelectCategory={handleCategorySelect} activeCategory={activeCategory} />
+      <Sidebar 
+        onSelectCategory={handleCategorySelect} 
+        onSelectDepartment={handleDepartmentSelect}
+        activeCategory={activeCategory} 
+        activeDepartment={selectedDepartment}
+      />
 
       {isCourseBrowserOpen && (
         <CourseBrowser 
-          onClose={() => setIsCourseBrowserOpen(false)} 
+          onClose={() => { setIsCourseBrowserOpen(false); setSelectedDepartment(undefined); }} 
           onConsultAI={handleConsultCourseAI}
           isSyllabusMode={isSyllabusMode}
+          initialDepartment={selectedDepartment}
         />
       )}
 
@@ -185,7 +201,12 @@ const App: React.FC = () => {
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setIsSidebarOpen(false)}></div>
           <div className="relative w-72 h-full">
-             <Sidebar onSelectCategory={handleCategorySelect} activeCategory={activeCategory} />
+             <Sidebar 
+               onSelectCategory={handleCategorySelect} 
+               onSelectDepartment={handleDepartmentSelect}
+               activeCategory={activeCategory} 
+               activeDepartment={selectedDepartment}
+             />
              <button 
                 onClick={() => setIsSidebarOpen(false)}
                 className="absolute top-4 -right-12 w-10 h-10 bg-white rounded-full flex items-center justify-center shadow-lg"

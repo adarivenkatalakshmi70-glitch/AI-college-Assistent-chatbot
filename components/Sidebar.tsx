@@ -6,12 +6,17 @@ import { COURSES } from '../data/courses';
 
 interface SidebarProps {
   onSelectCategory: (category: HelpCategory) => void;
+  onSelectDepartment: (dept: string) => void;
   activeCategory?: HelpCategory;
+  activeDepartment?: string;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ onSelectCategory, activeCategory }) => {
+const Sidebar: React.FC<SidebarProps> = ({ onSelectCategory, onSelectDepartment, activeCategory, activeDepartment }) => {
   // Select a few popular courses for quick syllabus download
   const quickSyllabi = COURSES.slice(0, 3);
+
+  // Extract unique departments
+  const uniqueDepartments = Array.from(new Set(COURSES.map(c => c.department))).sort();
 
   return (
     <aside className="w-72 bg-white border-r border-slate-200 flex flex-col h-full hidden lg:flex">
@@ -36,15 +41,38 @@ const Sidebar: React.FC<SidebarProps> = ({ onSelectCategory, activeCategory }) =
                 key={cat.id}
                 onClick={() => onSelectCategory(cat.id)}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-200 ${
-                  activeCategory === cat.id 
+                  activeCategory === cat.id && !activeDepartment
                     ? 'bg-pink-50 text-pink-700 font-medium' 
                     : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                 }`}
               >
-                <span className={`material-icons text-xl ${activeCategory === cat.id ? 'text-pink-600' : 'text-slate-400'}`}>
+                <span className={`material-icons text-xl ${activeCategory === cat.id && !activeDepartment ? 'text-pink-600' : 'text-slate-400'}`}>
                   {cat.icon}
                 </span>
                 <span className="text-sm">{cat.id}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* DEPARTMENTS SECTION */}
+        <div className="mb-6">
+          <p className="px-3 mb-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Departments</p>
+          <div className="space-y-1">
+            {uniqueDepartments.map((dept) => (
+              <button
+                key={dept}
+                onClick={() => onSelectDepartment(dept)}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg transition-all duration-200 ${
+                  activeDepartment === dept 
+                    ? 'bg-pink-50 text-pink-700 font-medium' 
+                    : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                }`}
+              >
+                <span className={`material-icons text-sm ${activeDepartment === dept ? 'text-pink-600' : 'text-slate-400'}`}>
+                  domain
+                </span>
+                <span className="text-xs truncate">{dept}</span>
               </button>
             ))}
           </div>

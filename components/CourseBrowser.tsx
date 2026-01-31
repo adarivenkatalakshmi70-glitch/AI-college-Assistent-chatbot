@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { COURSES } from '../data/courses';
 import { Course } from '../types';
 
@@ -7,18 +7,30 @@ interface CourseBrowserProps {
   onClose: () => void;
   onConsultAI: (course: Course) => void;
   isSyllabusMode?: boolean;
+  initialDepartment?: string;
 }
 
-const CourseBrowser: React.FC<CourseBrowserProps> = ({ onClose, onConsultAI, isSyllabusMode = false }) => {
+const CourseBrowser: React.FC<CourseBrowserProps> = ({ onClose, onConsultAI, isSyllabusMode = false, initialDepartment }) => {
   const [search, setSearch] = useState('');
   const [filterLevel, setFilterLevel] = useState<'All' | 'Undergraduate' | 'Postgraduate'>('All');
+  const [filterDepartment, setFilterDepartment] = useState<string | 'All'>(initialDepartment || 'All');
+
+  // Sync internal state with prop if prop changes
+  useEffect(() => {
+    if (initialDepartment) {
+      setFilterDepartment(initialDepartment);
+    }
+  }, [initialDepartment]);
+
+  const uniqueDepartments = Array.from(new Set(COURSES.map(c => c.department))).sort();
 
   const filteredCourses = COURSES.filter(c => {
     const matchesSearch = c.name.toLowerCase().includes(search.toLowerCase()) || 
                           c.code.toLowerCase().includes(search.toLowerCase()) ||
                           c.department.toLowerCase().includes(search.toLowerCase());
     const matchesLevel = filterLevel === 'All' || c.level === filterLevel;
-    return matchesSearch && matchesLevel;
+    const matchesDept = filterDepartment === 'All' || c.department === filterDepartment;
+    return matchesSearch && matchesLevel && matchesDept;
   });
 
   const handleDownloadSyllabus = (course: Course) => {
@@ -54,20 +66,36 @@ const CourseBrowser: React.FC<CourseBrowserProps> = ({ onClose, onConsultAI, isS
         </div>
 
         {/* Filters */}
-        <div className="bg-white px-6 py-3 border-b border-slate-200 flex gap-2">
-          {['All', 'Undergraduate', 'Postgraduate'].map((level) => (
-            <button
-              key={level}
-              onClick={() => setFilterLevel(level as any)}
-              className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all ${
-                filterLevel === level 
-                  ? 'bg-pink-600 text-white shadow-md shadow-pink-200' 
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
+        <div className="bg-white px-6 py-3 border-b border-slate-200 flex flex-wrap gap-2">
+          <div className="flex gap-1 mr-4">
+            {['All', 'Undergraduate', 'Postgraduate'].map((level) => (
+              <button
+                key={level}
+                onClick={() => setFilterLevel(level as any)}
+                className={`px-4 py-1.5 rounded-full text-xs font-medium transition-all ${
+                  filterLevel === level 
+                    ? 'bg-pink-600 text-white shadow-md shadow-pink-200' 
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                {level}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto custom-scrollbar no-scrollbar">
+            <span className="text-[10px] font-bold text-slate-400 uppercase">Dept:</span>
+            <select 
+              value={filterDepartment}
+              onChange={(e) => setFilterDepartment(e.target.value)}
+              className="bg-slate-100 border border-slate-200 rounded-full px-3 py-1 text-xs font-medium text-slate-600 focus:outline-none"
             >
-              {level}
-            </button>
-          ))}
+              <option value="All">All Departments</option>
+              {uniqueDepartments.map(dept => (
+                <option key={dept} value={dept}>{dept}</option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {/* Grid */}
@@ -87,9 +115,12 @@ const CourseBrowser: React.FC<CourseBrowserProps> = ({ onClose, onConsultAI, isS
 
                 <div className="flex justify-between items-start mb-4 ml-6">
                   <span className="px-2 py-1 bg-pink-50 text-pink-600 rounded text-[10px] font-bold tracking-wider">{course.code}</span>
-                  <span className={`text-[10px] font-bold uppercase tracking-widest ${course.level === 'Undergraduate' ? 'text-emerald-500' : 'text-purple-500'}`}>
-                    {course.level}
-                  </span>
+                  <div className="flex flex-col items-end gap-1">
+                    <span className={`text-[10px] font-bold uppercase tracking-widest ${course.level === 'Undergraduate' ? 'text-emerald-500' : 'text-purple-500'}`}>
+                      {course.level}
+                    </span>
+                    <span className="text-[9px] text-slate-400 font-medium truncate max-w-[80px]">{course.department}</span>
+                  </div>
                 </div>
                 
                 <h3 className="font-bold text-slate-800 mb-2 leading-tight group-hover:text-pink-600 transition-colors ml-2">{course.name}</h3>
@@ -102,7 +133,7 @@ const CourseBrowser: React.FC<CourseBrowserProps> = ({ onClose, onConsultAI, isS
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="material-icons text-[14px] text-slate-400">person</span>
-                    <span className="text-[11px] text-slate-600">Faculty: <b>{course.faculty}</b></span>
+                    <span className="text-[11px] text-slate-600">Faculty: <b>{course.faculty || 'N/A'}</b></span>
                   </div>
                 </div>
 
